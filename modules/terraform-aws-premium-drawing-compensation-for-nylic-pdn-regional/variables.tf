@@ -14,7 +14,10 @@ variable "green_instances" {
   type = map(map(object({
     availability_zone   = string
     name                = string
+    instance_type       = string
+    monitoring          = bool
     root_volume_size    = number
+    root_volume_type    = string
     security_groups     = list(string)
     strategic_ami_build = string
     strategic_os_type   = string
@@ -23,6 +26,7 @@ variable "green_instances" {
     additional_volumes = map(object({
       device_name = string
       size        = number
+      type        = string
       snapshot_id = optional(string)
     }))
   })))
@@ -43,7 +47,13 @@ variable "tags" {
   type        = map(string)
 }
 
-variable "security_group_names" {
-  description = "Security group names by environment."
+variable "security_group_name_prefixes" {
+  description = "Security group name prefixes by environment."
   type        = map(map(string))
+}
+
+variable "tf_org" {
+  description = "Terraform Cloud organization."
+  type        = string
+  const       = true
 }
