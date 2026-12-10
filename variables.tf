@@ -1,7 +1,6 @@
 variable "appid" {
   description = "Application ID governance tag. Must begin with APP-."
   type        = string
-  default     = "APP-1386"
 }
 
 variable "env" {
@@ -15,7 +14,10 @@ variable "green_instances" {
   type = map(map(object({
     availability_zone   = string
     name                = string
+    instance_type       = string
+    monitoring          = bool
     root_volume_size    = number
+    root_volume_type    = string
     security_groups     = list(string)
     strategic_ami_build = string
     strategic_os_type   = string
@@ -24,16 +26,23 @@ variable "green_instances" {
     additional_volumes = map(object({
       device_name = string
       size        = number
+      type        = string
       snapshot_id = optional(string)
     }))
   })))
 
   default = {
-    qa = { # nyl-securityc4e-qa (813144408162)
+    dev   = {}
+    stage = {}
+
+    qa = {
       securityc4e_qa_guidance_safe_node_i_1 = {
         availability_zone   = "us-east-1a"
-        name                = "securityc4e-qa-guidance-safe-node-i-1-green"
+        name                = "guidance-safe-node-i-1-green"
+        instance_type       = "r6i.2xlarge"
+        monitoring          = false
         root_volume_size    = 250
+        root_volume_type    = "gp3"
         security_groups     = ["cyberark_instance_access", "vpc_access"]
         strategic_ami_build = "PROD"
         strategic_os_type   = "NYL Microsoft Windows Server 2025"
@@ -42,6 +51,7 @@ variable "green_instances" {
           sdf = {
             device_name = "/dev/sdf"
             size        = 4096
+            type        = "gp3"
             snapshot_id = "snap-0d4878e0b6656a2d9"
           }
         }
@@ -49,8 +59,11 @@ variable "green_instances" {
 
       securityc4e_qa_guidance_safe_node_i_2 = {
         availability_zone   = "us-east-1b"
-        name                = "securityc4e-qa-guidance-safe-node-i-2-green"
+        name                = "guidance-safe-node-i-2-green"
+        instance_type       = "r6i.2xlarge"
+        monitoring          = false
         root_volume_size    = 250
+        root_volume_type    = "gp3"
         security_groups     = ["cyberark_instance_access", "vpc_access"]
         strategic_ami_build = "PROD"
         strategic_os_type   = "NYL Microsoft Windows Server 2025"
@@ -59,17 +72,21 @@ variable "green_instances" {
           sdf = {
             device_name = "/dev/sdf"
             size        = 4096
+            type        = "gp3"
             snapshot_id = "snap-04846067c09d4b2c0"
           }
         }
       }
     }
 
-    prod = { # nyl-securityc4e-prod(910663996468)
+    prod = {
       securityc4e_prod_guidance_safe_node_i_1 = {
         availability_zone   = "us-east-1b"
-        name                = "securityc4e-prod-guidance-safe-node-i-1-green"
+        name                = "guidance-safe-node-i-1-green"
+        instance_type       = "r6i.2xlarge"
+        monitoring          = false
         root_volume_size    = 250
+        root_volume_type    = "gp3"
         security_groups     = ["cyberark_instance_access", "guidance_safe_instance_access", "vpc_access"]
         strategic_ami_build = "PROD"
         strategic_os_type   = "NYL Microsoft Windows Server 2025"
@@ -78,15 +95,19 @@ variable "green_instances" {
           sdf = {
             device_name = "/dev/sdf"
             size        = 4096
-            snapshot_id = "snap-06794ece4ee94f571"
+            type        = "gp3"
+            snapshot_id = "snap-03bfa2eac50e446db"
           }
         }
       }
 
       securityc4e_prod_guidance_safe_node_i_2 = {
         availability_zone   = "us-east-1a"
-        name                = "securityc4e-prod-guidance-safe-node-i-2-green"
+        name                = "guidance-safe-node-i-2-green"
+        instance_type       = "r6i.2xlarge"
+        monitoring          = false
         root_volume_size    = 250
+        root_volume_type    = "gp3"
         security_groups     = ["cyberark_instance_access", "guidance_safe_instance_access", "vpc_access"]
         strategic_ami_build = "PROD"
         strategic_os_type   = "NYL Microsoft Windows Server 2025"
@@ -95,7 +116,8 @@ variable "green_instances" {
           sdf = {
             device_name = "/dev/sdf"
             size        = 4096
-            snapshot_id = "snap-0c24cbda99ba03e6b"
+            type        = "gp3"
+            snapshot_id = "snap-0bd33d577c0ca13d6"
           }
         }
       }
@@ -106,7 +128,6 @@ variable "green_instances" {
 variable "lob" {
   description = "Line of Business."
   type        = string
-  default     = "securityc4e"
 }
 
 variable "tags" {
@@ -114,20 +135,30 @@ variable "tags" {
   type        = map(string)
 }
 
-variable "security_group_names" {
-  description = "Security group names by environment."
+variable "security_group_name_prefixes" {
+  description = "Security group name prefixes by environment."
   type        = map(map(string))
 
   default = {
+    dev   = {}
+    stage = {}
+
     qa = {
-      cyberark_instance_access = "cyberark_instance_access-sg-tf"
-      vpc_access               = "vpc_access-sg-tf"
+      cyberark_instance_access = "cyberark-instance-access-sg-tf-"
+      vpc_access               = "vpc-access-sg-tf-"
     }
 
     prod = {
-      cyberark_instance_access      = "cyberark_instance_access-sg-tf"
-      guidance_safe_instance_access = "guidance_safe_instance_access-sg-tf"
-      vpc_access                    = "vpc_access-sg-tf"
+      cyberark_instance_access      = "cyberark-instance-access-sg-tf-"
+      guidance_safe_instance_access = "guidance-safe-instance-access-sg-tf-"
+      vpc_access                    = "vpc-access-sg-tf-"
     }
   }
+}
+
+variable "tf_org" {
+  description = "Terraform Cloud organization."
+  type        = string
+  const       = true
+  default     = "NYL-PROD"
 }
