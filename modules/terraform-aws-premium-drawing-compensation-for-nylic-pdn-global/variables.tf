@@ -7,3 +7,9 @@ variable "lob" {
   description = "Line of Business."
   type        = string
 }
+
+variable "tf_org" {
+  description = "Terraform Cloud organization."
+  type        = string
+  const       = true
+}
